@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生信息管理系统</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --danger-color: #ef4444;
+            --danger-hover: #dc2626;
+            --success-color: #10b981;
+            --background-color: #f3f4f6;
+            --surface-color: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Utilities */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .flex-col { flex-direction: column; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .w-full { width: 100%; }
+        .text-sm { font-size: 0.875rem; }
+        .font-medium { font-weight: 500; }
+        .font-bold { font-weight: 700; }
+        .text-gray { color: var(--text-secondary); }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            outline: none;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+
+        .btn-danger {
+            background-color: white;
+            color: var(--danger-color);
+            border: 1px solid var(--border-color);
+        }
+        .btn-danger:hover { 
+            background-color: #fef2f2; 
+            border-color: #fecaca;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover { background-color: #f9fafb; }
+
+        .btn-icon {
+            padding: 0.5rem;
+            border-radius: 50%;
+            color: var(--text-secondary);
+        }
+        .btn-icon:hover { background-color: #f3f4f6; color: var(--text-primary); }
+
+        /* Inputs */
+        .input-group { margin-bottom: 1rem; }
+        .input-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.625rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Auth Page */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            padding: 1rem;
+        }
+        .auth-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 1rem;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 400px;
+        }
+        .auth-header { text-align: center; margin-bottom: 2rem; }
+        .auth-logo { 
+            font-size: 3rem; 
+            color: var(--primary-color); 
+            margin-bottom: 1rem;
+            display: block;
+        }
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .auth-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* Dashboard */
+        .dashboard-layout {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Navbar */
+        .navbar {
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+        }
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .page-title h1 { font-size: 1.5rem; font-weight: 700; }
+        .page-title p { color: var(--text-secondary); margin-top: 0.25rem; }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 0.5rem;
+            background: #e0e7ff;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stat-info h3 { font-size: 0.875rem; color: var(--text-secondary); font-weight: 500; }
+        .stat-info p { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        .table-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #f9fafb;
+            text-align: left;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+        }
+        td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f9fafb; }
+        
+        .empty-state {
+            padding: 4rem 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+        .empty-icon {
+            font-size: 3rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            backdrop-filter: blur(2px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal {
+            background: white;
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(20px);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-body { padding: 1.5rem; }
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            background: #f9fafb;
+            border-top: 1px solid var(--border-color);
+            border-radius: 0 0 1rem 1rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            background: white;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transform: translateY(100px);
+            transition: transform 0.3s;
+            z-index: 100;
+            border-left: 4px solid var(--primary-color);
+        }
+        .toast.show { transform: translateY(0); }
+        .toast.success { border-left-color: var(--success-color); }
+        .toast.error { border-left-color: var(--danger-color); }
+        .toast-icon { font-size: 1.25rem; }
+        .toast.success .toast-icon { color: var(--success-color); }
+        .toast.error .toast-icon { color: var(--danger-color); }
+
+    </style>
+</head>
+<body>
+
+    <!-- 认证页面 -->
+    <div id="authSection" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <span class="material-icons-round auth-logo">school</span>
+                <h1 class="font-bold text-xl">学生管理系统</h1>
+                <p class="text-gray text-sm mt-2">请登录以继续管理</p>
+            </div>
+
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchAuthTab('login')" id="loginTab">登录</div>
+                <div class="auth-tab" onclick="switchAuthTab('signup')" id="signupTab">注册</div>
+            </div>
+
+            <!-- 登录表单 -->
+            <form id="loginForm">
+                <div class="input-group">
+                    <label class="input-label">电子邮箱</label>
+                    <input type="email" id="loginEmail" class="input-field" placeholder="name@example.com" required>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">密码</label>
+                    <input type="password" id="loginPassword" class="input-field" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-full">
+                    <span class="material-icons-round" style="font-size: 18px;">login</span>
+                    立即登录
+                </button>
+            </form>
+
+            <!-- 注册表单 -->
+            <form id="signupForm" class="hidden">
+                <div class="input-group">
+                    <label class="input-label">电子邮箱</label>
+                    <input type="email" id="signupEmail" class="input-field" placeholder="name@example.com" required>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">设置密码</label>
+                    <input type="password" id="signupPassword" class="input-field" placeholder="至少 6 位字符" required minlength="6">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">确认密码</label>
+                    <input type="password" id="signupPasswordConfirm" class="input-field" placeholder="再次输入密码" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary w-full">
+                    <span class="material-icons-round" style="font-size: 18px;">person_add</span>
+                    注册账号
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 管理后台页面 -->
+    <div id="managementSection" class="dashboard-layout hidden">
+        <!-- 顶部导航 -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="material-icons-round" style="color: var(--primary-color);">school</span>
+                <span>EduManager</span>
+            </div>
+            <div class="nav-user">
+                <div class="flex items-center gap-2">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <span class="text-sm font-medium" id="currentUser">user@example.com</span>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()" style="padding: 0.4rem 0.8rem;">
+                    <span class="material-icons-round" style="font-size: 16px;">logout</span>
+                    退出
+                </button>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <div class="page-header">
+                <div class="page-title">
+                    <h1>学生列表</h1>
+                    <p>管理所有在校学生信息</p>
+                </div>
+                <div class="flex gap-2">
+                    <button class="btn btn-secondary" onclick="loadStudents()">
+                        <span class="material-icons-round">refresh</span>
+                        刷新
+                    </button>
+                    <button class="btn btn-primary" onclick="openModal()">
+                        <span class="material-icons-round">add</span>
+                        添加学生
+                    </button>
+                </div>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <span class="material-icons-round">people</span>
+                    </div>
+                    <div class="stat-info">
+                        <h3>总学生数</h3>
+                        <p id="totalStudents">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #dcfce7; color: #10b981;">
+                        <span class="material-icons-round">check_circle</span>
+                    </div>
+                    <div class="stat-info">
+                        <h3>系统状态</h3>
+                        <p style="font-size: 1rem; color: #10b981;">运行正常</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 数据表格 -->
+            <div class="table-container">
+                <div class="table-header">
+                    <h3 class="font-bold">全部数据</h3>
+                    <!-- 可以在这里加搜索框 -->
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th width="20%">学号</th>
+                            <th width="30%">姓名</th>
+                            <th width="20%">年龄</th>
+                            <th width="30%" style="text-align: right;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsBody">
+                        <!-- 数据将通过 JS 插入 -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- 添加学生模态框 -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="font-bold text-lg">添加新学生</h3>
+                <button class="btn-icon" onclick="closeModal()">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+            <form id="addStudentForm">
+                <div class="modal-body">
+                    <div class="input-group">
+                        <label class="input-label">学号 (ID)</label>
+                        <input type="number" id="studentId" class="input-field" required placeholder="例如: 1001">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">姓名</label>
+                        <input type="text" id="studentName" class="input-field" required placeholder="输入学生姓名">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">年龄</label>
+                        <input type="number" id="studentAge" class="input-field" required min="1" max="150" placeholder="输入年龄">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">确认添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast 消息提示 -->
+    <div id="toast" class="toast">
+        <span class="material-icons-round toast-icon" id="toastIcon">check_circle</span>
+        <span id="toastMessage">操作成功</span>
+    </div>
+
+    <script>
+        let accessToken = localStorage.getItem('access_token');
+        let currentUserEmail = localStorage.getItem('user_email');
+
+        // 初始化
+        window.onload = function() {
+            if (accessToken && currentUserEmail) {
+                showManagementSection();
+            }
+        };
+
+        // 界面切换逻辑
+        function switchAuthTab(tab) {
+            const loginTab = document.getElementById('loginTab');
+            const signupTab = document.getElementById('signupTab');
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+
+            if (tab === 'login') {
+                loginTab.classList.add('active');
+                signupTab.classList.remove('active');
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+            } else {
+                signupTab.classList.add('active');
+                loginTab.classList.remove('active');
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        // Toast 提示
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = message;
+            toast.className = `toast show ${type}`;
+            toastIcon.textContent = type === 'success' ? 'check_circle' : 'error';
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // 模态框控制
+        function openModal() {
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.getElementById('addStudentForm').reset();
+        }
+
+        // 点击遮罩关闭模态框
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // 注册逻辑
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupPasswordConfirm').value;
+
+            if (password !== confirmPassword) {
+                showToast('两次输入的密码不一致', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast('注册成功！请登录', 'success');
+                    setTimeout(() => switchAuthTab('login'), 1500);
+                    document.getElementById('signupForm').reset();
+                } else {
+                    showToast(data.error || '注册失败', 'error');
+                }
+            } catch (error) {
+                showToast('网络错误: ' + error.message, 'error');
+            }
+        });
+
+        // 登录逻辑
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    accessToken = data.access_token;
+                    currentUserEmail = data.user.email;
+                    localStorage.setItem('access_token', accessToken);
+                    localStorage.setItem('user_email', currentUserEmail);
+                    showToast('登录成功！', 'success');
+                    setTimeout(() => showManagementSection(), 500);
+                } else {
+                    showToast(data.error || '登录失败', 'error');
+                }
+            } catch (error) {
+                showToast('网络错误: ' + error.message, 'error');
+            }
+        });
+
+        // 登出逻辑
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+            } catch (error) {
+                console.error('登出错误:', error);
+            }
+            
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user_email');
+            accessToken = null;
+            currentUserEmail = null;
+            
+            document.getElementById('authSection').classList.remove('hidden');
+            document.getElementById('managementSection').classList.add('hidden');
+            document.getElementById('loginForm').reset();
+        }
+
+        // 显示管理界面
+        function showManagementSection() {
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('managementSection').classList.remove('hidden');
+            document.getElementById('currentUser').textContent = currentUserEmail;
+            document.getElementById('userAvatar').textContent = currentUserEmail.charAt(0).toUpperCase();
+            loadStudents();
+        }
+
+        // 加载学生列表
+        async function loadStudents() {
+            const tbody = document.getElementById('studentsBody');
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 2rem;">加载中...</td></tr>';
+
+            try {
+                const response = await fetch('/api/students', {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayStudents(data.students);
+                    document.getElementById('totalStudents').textContent = data.students.length;
+                } else {
+                    showToast(data.error || '加载学生列表失败', 'error');
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: red;">加载失败</td></tr>';
+                }
+            } catch (error) {
+                showToast('网络错误: ' + error.message, 'error');
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: red;">网络错误</td></tr>';
+            }
+        }
+
+        // 渲染学生列表
+        function displayStudents(students) {
+            const tbody = document.getElementById('studentsBody');
+            
+            if (students.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <span class="material-icons-round empty-icon">inbox</span>
+                                <p>暂无学生数据</p>
+                            </div>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = students.map(student => `
+                <tr>
+                    <td class="font-medium">#${student.id}</td>
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <div class="user-avatar" style="width: 24px; height: 24px; font-size: 12px; background: #e5e7eb; color: #6b7280;">
+                                ${student.name.charAt(0).toUpperCase()}
+                            </div>
+                            ${student.name}
+                        </div>
+                    </td>
+                    <td>${student.age} 岁</td>
+                    <td style="text-align: right;">
+                        <button class="btn btn-danger" style="padding: 0.25rem 0.75rem; font-size: 0.75rem;" onclick="deleteStudent(${student.id})">
+                            <span class="material-icons-round" style="font-size: 14px;">delete</span>
+                            删除
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 添加学生
+        document.getElementById('addStudentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('studentId').value);
+            const name = document.getElementById('studentName').value;
+            const age = parseInt(document.getElementById('studentAge').value);
+
+            try {
+                const response = await fetch('/api/students', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${accessToken}`
+                    },
+                    body: JSON.stringify({ id, name, age })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast('学生添加成功！', 'success');
+                    closeModal();
+                    loadStudents();
+                } else {
+                    showToast(data.error || '添加学生失败', 'error');
+                }
+            } catch (error) {
+                showToast('网络错误: ' + error.message, 'error');
+            }
+        });
+
+        // 删除学生
+        async function deleteStudent(id) {
+            if (!confirm(`确定要删除学号为 ${id} 的学生吗？此操作不可恢复。`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/students/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast('学生删除成功！', 'success');
+                    loadStudents();
+                } else {
+                    showToast(data.error || '删除学生失败', 'error');
+                }
+            } catch (error) {
+                showToast('网络错误: ' + error.message, 'error');
+            }
+        }
+    </script>
+</body>
+</html>
